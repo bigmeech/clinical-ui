@@ -1,0 +1,45 @@
+/* Design tokens. In React, keep this file as-is and import it once at the app root. */
+:root {
+  --color-ink: #111111;
+  --color-muted: #5f5f5f;
+  --color-line: #e4e4e4;
+  --color-line-strong: #cfcfcf;
+  --color-line-input: #e0e0e0;
+  --color-line-dashed: #9a9a9a;
+  --color-surface: #ffffff;
+  --color-menu: #f7faf8;
+  --color-panel: #f7f7f7;
+  --color-fill: #f3f3f3;
+  --color-skeleton: #eaeaea;
+  --color-grip: #bdbdbd;
+  --color-accent: #15803d;
+  --color-accent-tint: #e8f5ec;
+  --color-accent-skeleton: #bfe3cb;
+  --color-highlight: #fef08a;
+  --color-highlight-border: #eab308;
+
+  --font-ui: Manrope, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-composer: 0 8px 24px rgba(17, 17, 17, 0.08);
+
+  --menu-width: 264px;
+  --menu-width-collapsed: 69px;
+  --panel-width: 440px;
+  --content-width: 760px;
+  --page-width: 960px;
+
+  /* One physical pixel on any display. */
+  --dpr: 1;
+  --hairline: calc(1px / var(--dpr, 1));
+}
+@media (min-resolution: 1.25dppx) { :root { --dpr: 1.25; } }
+@media (min-resolution: 1.5dppx) { :root { --dpr: 1.5; } }
+@media (min-resolution: 2dppx) { :root { --dpr: 2; } }
+@media (min-resolution: 3dppx) { :root { --dpr: 3; } }

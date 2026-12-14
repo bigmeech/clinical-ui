@@ -1,0 +1,803 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/documents": {
+      "get": {
+        "operationId": "DocumentsController_listDocuments",
+        "summary": "List documents",
+        "description": "Retrieve a paginated list of documents in the knowledge base.",
+        "parameters": [
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "description": "Filter by source type (green-book, drug-safety-update, local-protocol)",
+            "schema": {
+              "example": "local-protocol",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of documents to return",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Number of documents to skip",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "sourceType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "sourceUrl": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "activeVersionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "offset": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}": {
+      "get": {
+        "operationId": "DocumentsController_getDocument",
+        "summary": "Get document details",
+        "description": "Retrieve detailed information about a specific document.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document ID (UUID)",
+            "schema": {
+              "example": "123e4567-e89b-12d3-a456-426614174000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "sourceKey": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "sourceUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "activeVersionId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        },
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}/versions": {
+      "get": {
+        "operationId": "DocumentsController_listVersions",
+        "summary": "List document versions",
+        "description": "Retrieve all versions of a specific document.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document ID (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of document versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "versions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "revision": {
+                            "type": "number"
+                          },
+                          "contentHash": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "acquiredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "publishedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Document not found"
+          }
+        },
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/documents/{id}/versions/{versionId}": {
+      "get": {
+        "operationId": "DocumentsController_getVersionStatus",
+        "summary": "Get version status",
+        "description": "Retrieve status and details of a specific document version.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Document ID (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "description": "Version ID (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "documentId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "revision": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "failedStage": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "failureReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "acquiredAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Version not found"
+          }
+        },
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/api/v1/ask": {
+      "post": {
+        "operationId": "AssistantController_ask",
+        "summary": "Ask a clinical question",
+        "description": "Submit a clinical question and receive an evidence-based answer with citations. Returns status \"answered\" with answer and citations, or \"declined\" with a reason if no evidence is found.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Question processed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (empty question or exceeds max length)"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/sources": {
+      "get": {
+        "operationId": "KnowledgeSourcesController_listSources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/sources/{key}/ingest": {
+      "post": {
+        "operationId": "KnowledgeSourcesController_triggerIngestion",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/local/submit": {
+      "post": {
+        "operationId": "LocalProtocolController_submitProtocol",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalProtocolSubmitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "summary": "Health check",
+        "description": "Check the health status of all system components (database, NATS, MinIO).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "All systems healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "healthy",
+                        "unhealthy"
+                      ]
+                    },
+                    "checks": {
+                      "type": "object",
+                      "properties": {
+                        "database": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "latencyMs": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "nats": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "latencyMs": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "minio": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string"
+                            },
+                            "latencyMs": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One or more systems unhealthy"
+          }
+        },
+        "tags": [
+          "health",
+          "sources"
+        ]
+      }
+    },
+    "/api/v1/sources/{sourceBlockId}": {
+      "get": {
+        "operationId": "HealthController_getSourceBlock",
+        "summary": "Get source block metadata",
+        "description": "Retrieve citation metadata for a source block, including document info and location.",
+        "parameters": [
+          {
+            "name": "sourceBlockId",
+            "required": true,
+            "in": "path",
+            "description": "Source block ID (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source block metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "documentVersionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "sourceType": {
+                      "type": "string"
+                    },
+                    "sourceVersion": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "publishedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "nullable": true
+                    },
+                    "sectionPath": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pageNumber": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "clause": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "quote": {
+                      "type": "string"
+                    },
+                    "sourceUrl": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source block not found"
+          }
+        },
+        "tags": [
+          "health",
+          "sources"
+        ]
+      }
+    },
+    "/api/v1/sources/{sourceBlockId}/original": {
+      "get": {
+        "operationId": "HealthController_getOriginalContent",
+        "summary": "Get original source content",
+        "description": "Retrieve the original document content (PDF, HTML, etc.) for a source block.",
+        "parameters": [
+          {
+            "name": "sourceBlockId",
+            "required": true,
+            "in": "path",
+            "description": "Source block ID (UUID)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original document content",
+            "headers": {
+              "Content-Type": {
+                "description": "MIME type of the original document",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "description": "Filename for download",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Hash": {
+                "description": "SHA-256 hash of the content",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source block or content not found"
+          }
+        },
+        "tags": [
+          "health",
+          "sources"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Clinical AI Assistant API",
+    "description": "Citation-first clinical RAG assistant API. This API provides endpoints for asking clinical questions and receiving evidence-based answers with citations, as well as managing the knowledge base.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Clinical AI Team",
+      "url": "",
+      "email": "support@example.com"
+    },
+    "license": {
+      "name": "Proprietary",
+      "url": ""
+    }
+  },
+  "tags": [
+    {
+      "name": "assistant",
+      "description": "Clinical Q&A endpoints"
+    },
+    {
+      "name": "documents",
+      "description": "Document management endpoints"
+    },
+    {
+      "name": "sources",
+      "description": "Source block and citation endpoints"
+    },
+    {
+      "name": "health",
+      "description": "Health check endpoints"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ConversationMessageDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Message role",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "example": "user"
+          },
+          "content": {
+            "type": "string",
+            "description": "Message content",
+            "example": "What are the symptoms of sepsis?"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ]
+      },
+      "AskRequestDto": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The clinical question to ask",
+            "example": "What are the CURB-65 criteria for pneumonia severity assessment?",
+            "maxLength": 1000
+          },
+          "history": {
+            "description": "Conversation history for context",
+            "example": [
+              {
+                "role": "user",
+                "content": "What is sepsis?"
+              },
+              {
+                "role": "assistant",
+                "content": "Sepsis is a life-threatening condition..."
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationMessageDto"
+            }
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "CitationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Citation number (1-indexed)",
+            "example": 1
+          },
+          "layer": {
+            "type": "string",
+            "description": "Source layer - national_reference or local_protocol",
+            "enum": [
+              "national_reference",
+              "local_protocol"
+            ],
+            "example": "national_reference"
+          },
+          "title": {
+            "type": "string",
+            "description": "Document title",
+            "example": "Community-Acquired Pneumonia Guideline v4"
+          },
+          "url": {
+            "type": "object",
+            "description": "Source URL if available",
+            "example": "https://www.gov.uk/green-book/chapter-19",
+            "nullable": true
+          },
+          "quote": {
+            "type": "string",
+            "description": "Quoted excerpt from the source",
+            "example": "Score one point for each of: confusion of new onset; urea above 7 mmol/L..."
+          }
+        },
+        "required": [
+          "id",
+          "layer",
+          "title",
+          "quote"
+        ]
+      },
+      "AskResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Response status",
+            "enum": [
+              "answered",
+              "declined"
+            ],
+            "example": "answered"
+          },
+          "answer": {
+            "type": "string",
+            "description": "The answer text with citation references like [1], [2]",
+            "example": "CURB-65 scores one point for each of the following criteria [1]..."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason for declining (when status is declined)",
+            "example": "I cannot find relevant evidence to answer this question."
+          },
+          "citations": {
+            "description": "List of citations supporting the answer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitationDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "citations"
+        ]
+      },
+      "LocalProtocolSubmitDto": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}
